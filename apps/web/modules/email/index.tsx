@@ -30,7 +30,7 @@ import {
   createToken,
   createTokenForLinkSurvey,
 } from "@/lib/jwt";
-import { getOrganizationByWorkspaceId } from "@/lib/organization/service";
+import { getOrganization, getOrganizationByWorkspaceId } from "@/lib/organization/service";
 import { TElementResponseMappingSurvey, getElementResponseMapping } from "@/lib/responses";
 import { getTranslate } from "@/lingodotdev/server";
 import {
@@ -68,7 +68,7 @@ export const sendVerificationNewEmail = async (
     const token = await createEmailChangeToken(id, email);
     const verifyLink = `${WEBAPP_URL}/verify-email-change?token=${encodeURIComponent(token)}`;
 
-    const html = await renderNewEmailVerification({ verifyLink, t, ...legalProps });
+    const html = await renderNewEmailVerification({ verifyLink, webappUrl: WEBAPP_URL, t, ...legalProps });
 
     return await sendEmail({
       emailType: "email_change_verification",
@@ -122,6 +122,7 @@ export const sendVerificationEmail = async ({
     const html = await renderVerificationEmail({
       verificationRequestLink,
       verifyLink,
+      webappUrl: WEBAPP_URL,
       t,
       ...legalProps,
     });
@@ -148,9 +149,11 @@ export const sendPasswordResetLinkEmail = async (user: {
   const html = await renderForgotPasswordEmail({
     verifyLink: user.verifyLink,
     linkValidityInMinutes: user.linkValidityInMinutes,
+    webappUrl: WEBAPP_URL,
     t,
     ...legalProps,
   });
+
   return await sendEmail({
     emailType: "password_reset",
     to: user.email,
@@ -208,7 +211,7 @@ export const sendPasswordResetNotifyEmail = async (user: {
   locale: TUserLocale;
 }): Promise<boolean> => {
   const t = await getTranslate(user.locale);
-  const html = await renderPasswordResetNotifyEmail({ t, ...legalProps });
+  const html = await renderPasswordResetNotifyEmail({ webappUrl: WEBAPP_URL, t, ...legalProps });
   return await sendEmail({
     emailType: "password_reset_notification",
     to: user.email,
@@ -292,12 +295,20 @@ export const sendInviteMemberEmail = async (
   inviteId: string,
   email: string,
   inviterName: string,
-  inviteeName: string
+  inviteeName: string,
+  organizationId?: string
 ): Promise<boolean> => {
   const token = createInviteToken(inviteId, email, {
     expiresIn: "7d",
   });
   const t = await getTranslate();
+
+  let logoUrl: string | undefined;
+  if (organizationId) {
+    const org = await getOrganization(organizationId);
+    const orgLogoUrl = org?.whitelabel?.logoUrl;
+    logoUrl = orgLogoUrl ? resolveStorageUrl(orgLogoUrl) : undefined;
+  }
 
   const verifyLink = `${WEBAPP_URL}/invite?token=${encodeURIComponent(token)}`;
 
@@ -305,6 +316,8 @@ export const sendInviteMemberEmail = async (
     inviteeName: toInviteDisplayName(inviteeName, ""),
     inviterName: toInviteDisplayName(inviterName, t("common.anonymous")),
     verifyLink,
+    logoUrl,
+    webappUrl: WEBAPP_URL,
     t,
     ...legalProps,
   });
@@ -320,10 +333,26 @@ export const sendInviteAcceptedEmail = async (
   inviterName: string,
   inviteeName: string,
   email: string,
-  inviterLocale?: TUserLocale
+  inviterLocale?: TUserLocale,
+  organizationId?: string
 ): Promise<void> => {
   const t = await getTranslate(inviterLocale);
-  const html = await renderInviteAcceptedEmail({ inviteeName, inviterName, t, ...legalProps });
+
+  let logoUrl: string | undefined;
+  if (organizationId) {
+    const org = await getOrganization(organizationId);
+    const orgLogoUrl = org?.whitelabel?.logoUrl;
+    logoUrl = orgLogoUrl ? resolveStorageUrl(orgLogoUrl) : undefined;
+  }
+
+  const html = await renderInviteAcceptedEmail({
+    inviteeName,
+    inviterName,
+    logoUrl,
+    webappUrl: WEBAPP_URL,
+    t,
+    ...legalProps,
+  });
   await sendEmail({
     emailType: "invite_accepted",
     to: email,
@@ -414,6 +443,7 @@ export const sendEmbedSurveyPreviewEmail = async (
     html: innerHtml,
     workspaceId,
     logoUrl: resolvedLogoUrl,
+    webappUrl: WEBAPP_URL,
     t,
     ...legalProps,
   });
@@ -437,6 +467,7 @@ export const sendEmailCustomizationPreviewEmail = async (
   const emailHtmlBody = await renderEmailCustomizationPreviewEmail({
     userName,
     logoUrl: resolvedLogoUrl,
+    webappUrl: WEBAPP_URL,
     t,
     ...legalProps,
   });
@@ -468,7 +499,14 @@ export const sendLinkSurveyToVerifiedEmail = async (data: TLinkSurveyEmailData):
     surveyLanguageCode: data.surveyLanguageCode,
   });
 
-  const html = await renderLinkSurveyEmail({ surveyName, surveyLink, logoUrl, t, ...legalProps });
+  const html = await renderLinkSurveyEmail({
+    surveyName,
+    surveyLink,
+    logoUrl,
+    webappUrl: WEBAPP_URL,
+    t,
+    ...legalProps,
+  });
   return await sendEmail({
     emailType: "verified_survey_link",
     to: data.email,

@@ -54,7 +54,7 @@ export const inviteOrganizationMemberAction = authenticatedActionClient
       }
       await settleInviteRateLimit(rateLimitReservation, 1);
 
-      await sendInviteMemberEmail(invitedUserId, parsedInput.email, ctx.user.name, "");
+      await sendInviteMemberEmail(invitedUserId, parsedInput.email, ctx.user.name, "", parsedInput.organizationId);
 
       ctx.auditLoggingCtx.inviteId = invitedUserId;
       ctx.auditLoggingCtx.newObject = {
