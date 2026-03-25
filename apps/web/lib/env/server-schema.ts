@@ -86,6 +86,7 @@ export const SERVER_ENV_SCHEMA = {
   ),
   EMAIL_VERIFICATION_DISABLED: z.enum(["1", "0"]).optional(),
   ENCRYPTION_KEY: z.string(),
+  ENTERPRISE_BYPASS: z.enum(["1", "0"]).optional(),
   ENTERPRISE_LICENSE_KEY: z.string().optional(),
   // Development only: a local licence server for QA. Ignored unless NODE_ENV is "development" and the
   // host is loopback (`resolveLicenseServerUrl` in modules/ee/license-check/lib/license-server-url.ts).

@@ -281,9 +281,9 @@ export const gateSsoProvisioning = async ({
   // Past the preflight, a fresh instance means no setup token is configured.
   const isFirstUser = wasFreshInstance;
 
-  // Fresh instance or multi-org: create the user with no org auto-assignment (handled by onboarding
-  // / explicit invites elsewhere).
-  if (isFirstUser || isMultiOrgEnabled) {
+  // Explicit default-team assignment also applies on multi-org, but never during bootstrap.
+  const useDefaultTeam = Boolean(SKIP_INVITE_FOR_SSO && DEFAULT_TEAM_ID);
+  if (isFirstUser || (isMultiOrgEnabled && !useDefaultTeam)) {
     return {
       action: "provision",
       organizationId: null,
@@ -321,7 +321,7 @@ export const gateSsoProvisioning = async ({
     {
       action: "provision",
       organizationId: organization.id,
-      assignToDefaultTeam: Boolean(SKIP_INVITE_FOR_SSO && DEFAULT_TEAM_ID),
+      assignToDefaultTeam: useDefaultTeam,
       signupSource,
     },
     email,

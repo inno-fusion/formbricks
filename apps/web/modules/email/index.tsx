@@ -66,7 +66,7 @@ export const sendVerificationNewEmail = async (
     const token = await createEmailChangeToken(id, email);
     const verifyLink = `${WEBAPP_URL}/verify-email-change?token=${encodeURIComponent(token)}`;
 
-    const html = await renderNewEmailVerification({ verifyLink, t, ...legalProps });
+    const html = await renderNewEmailVerification({ verifyLink, webappUrl: WEBAPP_URL, t, ...legalProps });
 
     return await sendEmail({
       emailType: "email_change_verification",
@@ -141,6 +141,7 @@ export const sendVerificationEmail = async (
     const html = await renderVerificationEmail({
       verificationRequestLink,
       verifyLink,
+      webappUrl: WEBAPP_URL,
       t,
       ...legalProps,
     });
@@ -168,9 +169,11 @@ export const sendPasswordResetLinkEmail = async (user: {
   const html = await renderForgotPasswordEmail({
     verifyLink: user.verifyLink,
     linkValidityInMinutes: user.linkValidityInMinutes,
+    webappUrl: WEBAPP_URL,
     t,
     ...legalProps,
   });
+
   return await sendEmail({
     emailType: "password_reset",
     auditContext: { trigger: "system" },
@@ -235,7 +238,7 @@ export const sendPasswordResetNotifyEmail = async (user: {
   locale: TUserLocale;
 }): Promise<boolean> => {
   const t = await getTranslate(user.locale);
-  const html = await renderPasswordResetNotifyEmail({ t, ...legalProps });
+  const html = await renderPasswordResetNotifyEmail({ webappUrl: WEBAPP_URL, t, ...legalProps });
   return await sendEmail({
     emailType: "password_reset_notification",
     auditContext: { trigger: "system" },
@@ -487,12 +490,21 @@ export const sendInviteMemberEmail = async (
   });
   const [t, logo] = await Promise.all([getTranslate(), getTeamEmailLogo(organizationId)]);
 
+  let logoUrl: string | undefined;
+  if (organizationId) {
+    const org = await getOrganization(organizationId);
+    const orgLogoUrl = org?.whitelabel?.logoUrl;
+    logoUrl = orgLogoUrl ? resolveStorageUrl(orgLogoUrl) : undefined;
+  }
+
   const verifyLink = `${WEBAPP_URL}/invite?token=${encodeURIComponent(token)}`;
 
   const html = await renderInviteEmail({
     inviteeName: toEmailDisplayText(inviteeName, ""),
     inviterName: toEmailDisplayText(inviterName, t("common.anonymous")),
     verifyLink,
+    logoUrl,
+    webappUrl: WEBAPP_URL,
     t,
     ...logo,
     ...legalProps,
@@ -521,6 +533,8 @@ export const sendInviteAcceptedEmail = async (
   const html = await renderInviteAcceptedEmail({
     inviteeName: toEmailDisplayText(inviteeName, t("common.anonymous")),
     inviterName: toEmailDisplayText(inviterName, ""),
+    logoUrl,
+    webappUrl: WEBAPP_URL,
     t,
     ...logo,
     ...legalProps,

@@ -4,8 +4,6 @@ import { TEmailTemplateLegalProps } from "../types/email";
 import { TResolvedEmailStyle } from "../types/email-style";
 import { TFunction } from "../types/translations";
 
-const fbLogoUrl = "https://app.formbricks.com/logo-transparent.png";
-const logoLink = "https://formbricks.com?utm_source=formbricks-app&utm_medium=email&utm_campaign=email_logo";
 const FORCE_LIGHT_COLOR_SCHEME = "only light";
 const FORMBRICKS_FONT_STACK = "'Jost', 'Helvetica Neue', 'Segoe UI', 'Helvetica', 'sans-serif'";
 /**
@@ -24,6 +22,8 @@ interface EmailTemplateProps extends TEmailTemplateLegalProps {
   readonly logoUrl?: string;
   /** The organization removed its logo: render no logo at all, not even the Formbricks fallback. */
   readonly hideLogo?: boolean;
+  /** The instance's public URL; the default logo and its link point here, not at formbricks.com. */
+  readonly webappUrl?: string;
   readonly t: TFunction;
   /**
    * A respondent email's look from its brand kit (ADR 0099). It decides the colors, the font, the logo
@@ -37,16 +37,22 @@ export function EmailTemplate({
   forceLightMode = false,
   logoUrl,
   hideLogo = false,
+  webappUrl,
   t,
   privacyUrl,
   imprintUrl,
   imprintAddress,
   emailStyle,
 }: EmailTemplateProps): React.JSX.Element {
+  const baseUrl = webappUrl || process.env.WEBAPP_URL || "https://app.formbricks.com";
+  const fbLogoUrl = `${baseUrl}/logo-transparent.png`;
+  const logoLink = `${baseUrl}?utm_source=email_header&utm_medium=email`;
   // A style resolves the logo itself: its own URL, or none. It never falls back to the Formbricks logo.
   const shownLogoUrl = emailStyle ? (emailStyle.logoUrl ?? undefined) : logoUrl;
   const showLogo = emailStyle ? Boolean(emailStyle.logoUrl) : !hideLogo;
   const isDefaultLogo = !emailStyle && (!logoUrl || logoUrl === fbLogoUrl);
+  // The Formbricks brand line belongs under Formbricks' own logo, not under an organization's logo.
+  const hideBrandline = !emailStyle && !isDefaultLogo;
 
   return (
     <Html>
@@ -128,6 +134,7 @@ export function EmailTemplate({
             imprintUrl={imprintUrl}
             imprintAddress={imprintAddress}
             emailStyle={emailStyle}
+            hideBrandline={hideBrandline}
           />
         </Body>
       </Tailwind>
@@ -146,7 +153,12 @@ function EmailTemplateFooter({
   imprintUrl,
   imprintAddress,
   emailStyle,
-}: Readonly<Pick<EmailTemplateProps, "t" | "privacyUrl" | "imprintUrl" | "imprintAddress" | "emailStyle">>) {
+  hideBrandline,
+}: Readonly<
+  Pick<EmailTemplateProps, "t" | "privacyUrl" | "imprintUrl" | "imprintAddress" | "emailStyle"> & {
+    hideBrandline: boolean;
+  }
+>) {
   const canvasText = emailStyle ? { color: emailStyle.canvasTextColor } : undefined;
   // On the canvas a link wears Canvas text, underlined: Brand is only measured against the card (ENG-7912).
   const legalLink = emailStyle
@@ -167,7 +179,7 @@ function EmailTemplateFooter({
           dangerouslySetInnerHTML={{ __html: emailStyle.footerHtml }}
         />
       ) : null}
-      {(emailStyle?.showFormbricksBranding ?? true) && (
+      {!hideBrandline && (emailStyle?.showFormbricksBranding ?? true) && (
         <Link
           className={cn("m-0 text-sm font-normal", !emailStyle && "text-slate-500")}
           style={canvasText}

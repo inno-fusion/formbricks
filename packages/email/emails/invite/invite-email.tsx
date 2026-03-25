@@ -11,6 +11,8 @@ interface InviteEmailProps extends TEmailTemplateLegalProps, TEmailTemplateLogoP
   readonly inviteeName: string;
   readonly inviterName: string;
   readonly verifyLink: string;
+  readonly logoUrl?: string;
+  readonly webappUrl?: string;
   readonly t?: TFunction;
 }
 

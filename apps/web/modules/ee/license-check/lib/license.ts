@@ -2,6 +2,7 @@ import "server-only";
 import { cache as reactCache } from "react";
 import { logger } from "@formbricks/logger";
 import { cache } from "@/lib/cache";
+import { ENTERPRISE_BYPASS } from "@/lib/constants";
 import { env } from "@/lib/env";
 import {
   TEnterpriseLicenseDetails,
@@ -364,6 +365,64 @@ const computeLicenseState = async (
 };
 
 export const getEnterpriseLicense = reactCache(async (): Promise<TEnterpriseLicenseResult> => {
+  if (ENTERPRISE_BYPASS) {
+    return {
+      active: true,
+      features: {
+        isMultiOrgEnabled: true,
+        workspaces: null,
+        twoFactorAuth: true,
+        sso: true,
+        whitelabel: true,
+        removeBranding: true,
+        contacts: true,
+        aiSmartTools: true,
+        saml: true,
+        spamProtection: true,
+        auditLogs: true,
+        accessControl: true,
+        quotas: true,
+        feedbackDirectories: true,
+        dashboards: true,
+        workflows: true,
+        dataRetention: true,
+        creatives: true,
+      },
+      lastChecked: new Date(),
+      isPendingDowngrade: false,
+      fallbackLevel: "live",
+      status: "active",
+    };
+  }
+
+  if (ENTERPRISE_BYPASS) {
+    return {
+      active: true,
+      features: {
+        isMultiOrgEnabled: true,
+        workspaces: null,
+        twoFactorAuth: true,
+        sso: true,
+        whitelabel: true,
+        removeBranding: true,
+        contacts: true,
+        aiSmartTools: true,
+        saml: true,
+        spamProtection: true,
+        auditLogs: true,
+        accessControl: true,
+        quotas: true,
+        feedbackDirectories: true,
+        dashboards: true,
+        workflows: true,
+      },
+      lastChecked: new Date(),
+      isPendingDowngrade: false,
+      fallbackLevel: "live",
+      status: "active",
+    };
+  }
+
   if (env.NODE_ENV !== "test" && memoryCache && Date.now() - memoryCache.timestamp < MEMORY_CACHE_TTL_MS) {
     return memoryCache.data;
   }

@@ -65,6 +65,7 @@ export function ResponseFinishedEmail({
   t = mockT,
   ...legalProps
 }: ResponseFinishedEmailProps): React.JSX.Element {
+  const emailLogoUrl = logoUrl ?? (organization.whitelabel as { logoUrl?: string })?.logoUrl;
   return (
     <EmailTemplate logoUrl={logoUrl} hideLogo={hideLogo} t={t} {...legalProps}>
       <Container>

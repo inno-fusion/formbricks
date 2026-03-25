@@ -9,6 +9,8 @@ import { TFunction } from "../../src/types/translations";
 interface InviteAcceptedEmailProps extends TEmailTemplateLegalProps, TEmailTemplateLogoProps {
   readonly inviterName: string;
   readonly inviteeName: string;
+  readonly logoUrl?: string;
+  readonly webappUrl?: string;
   readonly t?: TFunction;
 }
 
