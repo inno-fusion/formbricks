@@ -244,6 +244,7 @@ export const DEBUG = env.DEBUG === "1";
 
 // Enterprise License constant
 export const ENTERPRISE_LICENSE_KEY = env.ENTERPRISE_LICENSE_KEY;
+export const ENTERPRISE_BYPASS = env.ENTERPRISE_BYPASS === "1";
 
 export { ENTERPRISE_LICENSE_REQUEST_FORM_URL } from "@/modules/ee/license-check/lib/lite-license";
 
