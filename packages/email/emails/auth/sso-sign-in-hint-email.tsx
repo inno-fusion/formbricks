@@ -16,6 +16,7 @@ interface SsoSignInHintEmailProps extends TEmailTemplateLegalProps {
   readonly providerNames: string[];
   /** The login page, where those providers' buttons are. */
   readonly loginLink: string;
+  readonly webappUrl?: string;
   readonly t?: TFunction;
 }
 
@@ -31,11 +32,12 @@ interface SsoSignInHintEmailProps extends TEmailTemplateLegalProps {
 export function SsoSignInHintEmail({
   providerNames,
   loginLink,
+  webappUrl,
   t = mockT,
   ...legalProps
 }: Readonly<SsoSignInHintEmailProps>): React.JSX.Element {
   return (
-    <EmailTemplate t={t} {...legalProps}>
+    <EmailTemplate webappUrl={webappUrl} t={t} {...legalProps}>
       <Container>
         <Heading>{t("emails.sso_sign_in_hint_email_heading")}</Heading>
         {providerNames.length > 0 ? (

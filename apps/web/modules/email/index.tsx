@@ -172,6 +172,7 @@ export const sendDeleteAccountConfirmationEmail = async (data: {
   const html = await renderAccountDeletionEmail({
     deleteLink: data.deleteLink,
     linkValidityInMinutes: data.linkValidityInMinutes,
+    webappUrl: WEBAPP_URL,
     t,
     ...legalProps,
   });
@@ -195,6 +196,7 @@ export const sendVerificationLinkEmail = async (data: {
     // refinement tracked in the ENG-1054 runbook, not a blocker for this flow.
     verificationRequestLink: data.verifyLink,
     verifyLink: data.verifyLink,
+    webappUrl: WEBAPP_URL,
     t,
     ...legalProps,
   });
@@ -281,6 +283,7 @@ export const sendSsoSignInHintEmail = async ({
   const html = await renderSsoSignInHintEmail({
     providerNames,
     loginLink: `${WEBAPP_URL}/auth/login`,
+    webappUrl: WEBAPP_URL,
     t,
     ...legalProps,
   });

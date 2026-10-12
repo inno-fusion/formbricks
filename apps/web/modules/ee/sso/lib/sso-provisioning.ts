@@ -110,10 +110,9 @@ const admitsAsBootstrapAdmin = (isFirstUser: boolean, isMultiOrgEnabled: boolean
  *
  * Invariants (covered by sso-provisioning.test.ts): `DEFAULT_ORGANIZATION_ID` wins over everything
  * below it; fresh instances and multi-org without a configured SSO default team bypass the invite
- * gate; single-org + `SKIP_INVITE_FOR_SSO` requires `DEFAULT_TEAM_ID`; otherwise a valid invite
- * token matching the email is required; the assignment org
- * is the default team's org (skip-invite) or the first org; access control without a callback URL is
- * refused.
+ * gate; single-org + `SKIP_INVITE_FOR_SSO` requires `DEFAULT_TEAM_ID`; otherwise a valid invite token
+ * matching the email is required. Assignment is to the default team's org (skip-invite) or the first
+ * org; access control without a callback URL is refused.
  */
 export const gateSsoProvisioning = async ({
   email,
@@ -162,7 +161,8 @@ export const gateSsoProvisioning = async ({
   const shouldAssignDefaultTeam = Boolean(SKIP_INVITE_FOR_SSO && DEFAULT_TEAM_ID);
 
   // Keep fresh-instance onboarding, and use the configured SSO team in multi-org only when set.
-  if (isFirstUser || (isMultiOrgEnabled && !shouldAssignDefaultTeam)) {
+  const skipsOrgAssignment = isMultiOrgEnabled && !shouldAssignDefaultTeam;
+  if (isFirstUser || skipsOrgAssignment) {
     return {
       action: "provision",
       organizationId: null,

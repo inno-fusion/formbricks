@@ -133,6 +133,7 @@ describe("gateSsoProvisioning — bypass branches", () => {
   // ENG-2247: multi-org admits everyone through this branch, so freshness is incidental and the marker
   // must NOT be stamped — doing so would make the second SSO account ever created fail on the index.
   test("multi-org without default-team assignment assigns no org and marks no bootstrap admin", async () => {
+    vi.mocked(getIsFreshInstance).mockResolvedValue(true);
     vi.mocked(getIsMultiOrgEnabled).mockResolvedValue(true);
     expect(await gateSsoProvisioning({ email: "a@b.com", callbackUrl: "" })).toEqual({
       action: "provision",

@@ -45,6 +45,7 @@ export async function renderAccountDeletionEmail(
   props: {
     deleteLink: string;
     linkValidityInMinutes: number;
+    webappUrl?: string;
     t: TFunction;
   } & TEmailTemplateLegalProps
 ): Promise<string> {
@@ -84,6 +85,7 @@ export async function renderSsoSignInHintEmail(
   props: {
     providerNames: string[];
     loginLink: string;
+    webappUrl?: string;
     t: TFunction;
   } & TEmailTemplateLegalProps
 ): Promise<string> {

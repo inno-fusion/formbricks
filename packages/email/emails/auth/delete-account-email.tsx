@@ -10,17 +10,19 @@ import { TFunction } from "../../src/types/translations";
 interface DeleteAccountEmailProps extends TEmailTemplateLegalProps {
   readonly deleteLink: string;
   readonly linkValidityInMinutes: number;
+  readonly webappUrl?: string;
   readonly t?: TFunction;
 }
 
 export function DeleteAccountEmail({
   deleteLink,
   linkValidityInMinutes,
+  webappUrl,
   t = mockT,
   ...legalProps
 }: Readonly<DeleteAccountEmailProps>): React.JSX.Element {
   return (
-    <EmailTemplate t={t} {...legalProps}>
+    <EmailTemplate webappUrl={webappUrl} t={t} {...legalProps}>
       <Container>
         <Heading>{t("emails.delete_account_email_heading")}</Heading>
         <Text className="text-sm">{t("emails.delete_account_email_text")}</Text>

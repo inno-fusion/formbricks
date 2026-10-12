@@ -52,6 +52,7 @@ RUN corepack prepare pnpm@11.7.0 --activate
 # Increase Node.js memory limit as a regular build argument
 ARG NODE_OPTIONS="--max_old_space_size=8192"
 ENV NODE_OPTIONS=${NODE_OPTIONS}
+ENV NEXT_TELEMETRY_DISABLED="1"
 
 # pnpm 11 checks node_modules against the manifests before every `pnpm run` and, by default,
 # silently re-installs on drift — without --ignore-scripts or the store mount below. Fail instead.
@@ -92,6 +93,12 @@ ENV BASE_PATH=${BASE_PATH}
 # Prepare the build
 COPY . .
 
+# Stamp both manifests after install and before restoring their timestamps for pnpm 11.
+ARG RELEASE_VERSION=""
+RUN if [ -n "$RELEASE_VERSION" ]; then \
+      node -e 'const fs = require("node:fs"); for (const p of ["package.json", "apps/web/package.json"]) { const d = JSON.parse(fs.readFileSync(p, "utf8")); d.version = process.env.RELEASE_VERSION; fs.writeFileSync(p, JSON.stringify(d, null, 2) + "\n"); }'; \
+    fi
+
 # Before each `pnpm run`, pnpm 11 re-checks every install input whose mtime is newer than the install's
 # last validation: a newer patch fails as "Patches were modified", a newer manifest gets a deep check
 # against the lockfile that rejects apps/web's `file:` tarball dependency. A reused install layer
@@ -116,7 +123,7 @@ RUN --mount=type=secret,id=database_url \
 
 # Public inputs participate in Docker cache keys; credentials remain secret mounts.
 ARG FORMBRICKS_DEPLOYMENT_ID=""
-ARG FORMBRICKS_BUILD_VARIANT="local"
+ARG FORMBRICKS_BUILD_VARIANT="fork"
 
 # Build the project using our secret reader script
 # This mounts the secrets only during this build step without storing them in layers
@@ -144,7 +151,7 @@ WORKDIR /home/nextjs
 
 # Ensure no write permissions are assigned to the copied resources
 ARG FORMBRICKS_DEPLOYMENT_ID=""
-ARG FORMBRICKS_BUILD_VARIANT="local"
+ARG FORMBRICKS_BUILD_VARIANT="fork"
 LABEL com.formbricks.build.identity=$FORMBRICKS_DEPLOYMENT_ID
 LABEL com.formbricks.build.variant=$FORMBRICKS_BUILD_VARIANT
 COPY --from=installer /app/next-runtime ./

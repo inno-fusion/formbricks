@@ -382,7 +382,7 @@ export const inviteUserAction = authenticatedActionClient.inputSchema(ZInviteUse
 
     if (inviteId) {
       // Email delivery is best-effort: the invite is already persisted and can be shared via its
-      // link, so a failing/misconfigured SMTP must not fail the whole action - otherwise the created
+      // link, so a failing/misconfigured SMTP must not fail the whole action — otherwise the created
       // invite is stranded behind an "Invite already exists" error on the user's next attempt.
       try {
         await sendInviteMemberEmail(
@@ -483,7 +483,13 @@ export const bulkInviteUsersAction = authenticatedActionClient.inputSchema(ZBulk
             // Best-effort email (see inviteUserAction): a failed send must not flip a created invite
             // to "failed" — the invitee exists and can be reached via the invite link.
             try {
-              await sendInviteMemberEmail(inviteId, email, ctx.user.name ?? "", invitee.name ?? "");
+              await sendInviteMemberEmail(
+                inviteId,
+                email,
+                ctx.user.name ?? "",
+                invitee.name ?? "",
+                organizationId
+              );
             } catch (error) {
               logger.error(error, "Failed to send bulk invite email");
             }
