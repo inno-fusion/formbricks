@@ -40,6 +40,7 @@ RUN corepack prepare pnpm@11.7.0 --activate
 # Increase Node.js memory limit as a regular build argument
 ARG NODE_OPTIONS="--max_old_space_size=8192"
 ENV NODE_OPTIONS=${NODE_OPTIONS}
+ENV NEXT_TELEMETRY_DISABLED="1"
 
 # pnpm 11 checks node_modules against the manifests before every `pnpm run` and, by default,
 # silently re-installs on drift — without --ignore-scripts or the store mount below. Fail instead.
@@ -75,9 +76,20 @@ ENV BASE_PATH=${BASE_PATH}
 # Prepare the build
 COPY . .
 
-# pnpm 11 revalidates newer install inputs, rejecting patches and the local xlsx tarball after a cached
-# install. Content matches the install-layer COPY cache key; restore those inputs' older timestamps.
-# Keep this list aligned with those COPYs. COPY --exclude follows apps/web/.env to the excluded root .env.
+# Stamp both manifests before resetting install-input timestamps for pnpm 11.
+ARG RELEASE_VERSION=""
+RUN if [ -n "$RELEASE_VERSION" ]; then \
+      node -e 'const fs = require("fs"); for (const p of ["package.json", "apps/web/package.json"]) { const d = JSON.parse(fs.readFileSync(p)); d.version = process.env.RELEASE_VERSION; fs.writeFileSync(p, JSON.stringify(d, null, 2) + "\n"); }'; \
+    fi
+
+# Before each `pnpm run`, pnpm 11 re-checks every install input whose mtime is newer than the install's
+# last validation: a newer patch fails as "Patches were modified", a newer manifest gets a deep check
+# against the lockfile that rejects apps/web's `file:` tarball dependency. A reused install layer
+# (Depot's persistent cache) is always older than this checkout, so COPY . . above makes every install
+# input look newer. Their content is exactly what the install read (the COPYs before it are its cache
+# key), so set their timestamps back to before the install, as a fresh install would leave them. The
+# list mirrors those COPYs. Not `COPY --exclude`: BuildKit then follows the apps/web/.env symlink to the
+# root .env, which stays out of the context.
 RUN touch -c -t 200001010000 pnpm-lock.yaml pnpm-workspace.yaml package.json docker/package.json \
       apps/*/package.json packages/*/package.json \
     && find patches apps/web/vendor -type f -exec touch -t 200001010000 {} +

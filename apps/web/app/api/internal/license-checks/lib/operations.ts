@@ -7,7 +7,7 @@ import {
 import { problemForbidden, successResponse } from "@/app/api/v3/lib/response";
 import type { TV3Authentication } from "@/app/api/v3/lib/types";
 import { cache } from "@/lib/cache";
-import { IS_FORMBRICKS_CLOUD } from "@/lib/constants";
+import { ENTERPRISE_BYPASS, IS_FORMBRICKS_CLOUD } from "@/lib/constants";
 import { getOrganizationIdFromWorkspaceId } from "@/lib/utils/helper";
 import {
   FAILED_FETCH_TTL_MS,
@@ -58,6 +58,10 @@ export async function recheckLicenseOperation({
       return problemForbidden(requestId, "Only owners and managers can recheck the license", instance);
     }
     throw error;
+  }
+
+  if (ENTERPRISE_BYPASS) {
+    return successResponse<TLicenseCheckResource>({ active: true, status: "active" }, { requestId });
   }
 
   // Clears the main license cache but keeps the previous result for the grace period, so a license
