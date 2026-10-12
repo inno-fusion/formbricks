@@ -73,6 +73,7 @@ export async function renderSsoRecoveryFactorsRemovedEmail(
     twoFactorRemoved: boolean;
     apiKeysRemoved: boolean;
     securitySettingsLink: string;
+    webappUrl?: string;
     t: TFunction;
   } & TEmailTemplateLegalProps
 ): Promise<string> {
