@@ -70,6 +70,15 @@ COPY patches ./patches
 COPY --parents apps/*/package.json packages/*/package.json docker/package.json ./
 COPY apps/web/vendor ./apps/web/vendor
 
+# Stamp before pnpm records the workspace layout, and restore these exact manifests after COPY . .
+ARG RELEASE_VERSION=""
+RUN if [ -n "$RELEASE_VERSION" ]; then \
+      node -e 'const fs = require("node:fs"); for (const p of ["package.json", "apps/web/package.json"]) { const d = JSON.parse(fs.readFileSync(p, "utf8")); d.version = process.env.RELEASE_VERSION; fs.writeFileSync(p, JSON.stringify(d, null, 2) + "\n"); }'; \
+    fi \
+    && mkdir -p /tmp/release-manifests \
+    && cp package.json /tmp/release-manifests/root.json \
+    && cp apps/web/package.json /tmp/release-manifests/web.json
+
 # Install the dependencies. The store and metadata cache live in cache mounts rather than the layer:
 # a persistent builder (Depot) re-links from a warm store when a manifest changes, and a cold one
 # just downloads as before. No --offline: the release-age re-check (trustLockfile: false in
@@ -93,11 +102,9 @@ ENV BASE_PATH=${BASE_PATH}
 # Prepare the build
 COPY . .
 
-# Stamp both manifests after install and before restoring their timestamps for pnpm 11.
-ARG RELEASE_VERSION=""
-RUN if [ -n "$RELEASE_VERSION" ]; then \
-      node -e 'const fs = require("node:fs"); for (const p of ["package.json", "apps/web/package.json"]) { const d = JSON.parse(fs.readFileSync(p, "utf8")); d.version = process.env.RELEASE_VERSION; fs.writeFileSync(p, JSON.stringify(d, null, 2) + "\n"); }'; \
-    fi
+RUN cp /tmp/release-manifests/root.json package.json \
+    && cp /tmp/release-manifests/web.json apps/web/package.json \
+    && rm -r /tmp/release-manifests
 
 # Before each `pnpm run`, pnpm 11 re-checks every install input whose mtime is newer than the install's
 # last validation: a newer patch fails as "Patches were modified", a newer manifest gets a deep check
