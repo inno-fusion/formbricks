@@ -170,7 +170,7 @@ describe("License Core Logic", () => {
   });
 
   describe("getEnterpriseLicense", () => {
-    test("returns every current enterprise feature without contacting license infrastructure when bypassed", async () => {
+    test("returns local entitlements without contacting license infrastructure when bypassed", async () => {
       vi.resetModules();
       constantsMock.enterpriseBypass = true;
 
@@ -196,8 +196,8 @@ describe("License Core Logic", () => {
           feedbackDirectories: true,
           dashboards: true,
           workflows: true,
-          dataRetention: true,
-          creatives: true,
+          dataRetention: false,
+          creatives: false,
         },
         lastChecked: expect.any(Date),
         isPendingDowngrade: false,

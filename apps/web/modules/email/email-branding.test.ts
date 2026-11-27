@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { deriveLegacyEmbeddedData } from "@formbricks/types/embedded-data-resolver";
+import { embeddedFieldsFromLegacyInput } from "@formbricks/types/embedded-data-mapping";
 import type { TResponse } from "@formbricks/types/responses";
 import { TSurveyElementTypeEnum } from "@formbricks/types/surveys/elements";
 import type { TSurvey } from "@formbricks/types/surveys/types";
@@ -37,7 +37,9 @@ vi.mock("@/lib/constants", async () => {
     WEBAPP_URL: "https://surveys.example.test",
     IS_SMTP_CONFIGURED: true,
     SMTP_HOST: "smtp.example.test",
-    SMTP_PORT: 1025,
+    SMTP_PORT: "1025",
+    RATE_LIMITING_DISABLED: true,
+    EMAIL_SEND_AUDIT_ENABLED: false,
     MAIL_FROM: "noreply@example.test",
     PRIVACY_URL: "https://legal.example.test/privacy",
     IMPRINT_URL: "https://legal.example.test/imprint",
@@ -51,7 +53,7 @@ const survey = {
   id: "cm9zr4mps000008l8btfy1vtz",
   blocks: [],
   languages: [],
-  embeddedFields: deriveLegacyEmbeddedData({
+  embeddedFields: embeddedFieldsFromLegacyInput({
     variables: [{ id: "plan", name: "Plan", type: "text", value: "" }],
     hiddenFields: { enabled: true, fieldIds: ["utm"] },
   }),

@@ -385,36 +385,9 @@ export const getEnterpriseLicense = reactCache(async (): Promise<TEnterpriseLice
         feedbackDirectories: true,
         dashboards: true,
         workflows: true,
-        dataRetention: true,
-        creatives: true,
-      },
-      lastChecked: new Date(),
-      isPendingDowngrade: false,
-      fallbackLevel: "live",
-      status: "active",
-    };
-  }
-
-  if (ENTERPRISE_BYPASS) {
-    return {
-      active: true,
-      features: {
-        isMultiOrgEnabled: true,
-        workspaces: null,
-        twoFactorAuth: true,
-        sso: true,
-        whitelabel: true,
-        removeBranding: true,
-        contacts: true,
-        aiSmartTools: true,
-        saml: true,
-        spamProtection: true,
-        auditLogs: true,
-        accessControl: true,
-        quotas: true,
-        feedbackDirectories: true,
-        dashboards: true,
-        workflows: true,
+        // Keep newly introduced entitlements at their upstream default.
+        dataRetention: false,
+        creatives: false,
       },
       lastChecked: new Date(),
       isPendingDowngrade: false,

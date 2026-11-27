@@ -301,7 +301,7 @@ services:
 
   # Note 83.
   formbricks-migrate:
-    image: ${FORMBRICKS_IMAGE_REF:-ghcr.io/inno-fusion/formbricks:v6.0.2}
+    image: ${FORMBRICKS_IMAGE_REF:-ghcr.io/inno-fusion/formbricks:v6.2.3}
     restart: "no"
     env_file:
       - path: .env
@@ -322,7 +322,7 @@ services:
 
   formbricks:
     restart: always
-    image: ${FORMBRICKS_IMAGE_REF:-ghcr.io/inno-fusion/formbricks:v6.0.2}
+    image: ${FORMBRICKS_IMAGE_REF:-ghcr.io/inno-fusion/formbricks:v6.2.3}
     env_file:
       - path: .env
         required: false
@@ -350,7 +350,7 @@ services:
   # Note 85.
   authzed-ops:
     profiles: ["authzed-ops"]
-    image: ${FORMBRICKS_IMAGE_REF:-ghcr.io/inno-fusion/formbricks:v6.0.2}
+    image: ${FORMBRICKS_IMAGE_REF:-ghcr.io/inno-fusion/formbricks:v6.2.3}
     entrypoint: ["formbricks-authzed"]
     command: ["health"]
     # Upgrade preparation (`--entrypoint formbricks-authzed-prepare`) runs the app's database migrations, and
@@ -384,7 +384,7 @@ services:
   # readiness, or liveness depend on SpiceDB. Existing installations are gated by formbricks.sh and
   # the explicit v6 migration acknowledgement before this release is started.
   authzed-initialize:
-    image: ${FORMBRICKS_IMAGE_REF:-ghcr.io/inno-fusion/formbricks:v6.0.2}
+    image: ${FORMBRICKS_IMAGE_REF:-ghcr.io/inno-fusion/formbricks:v6.2.3}
     restart: "no"
     entrypoint: ["formbricks-authzed"]
     command: ["upgrade", "prepare"]

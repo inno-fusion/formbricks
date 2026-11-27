@@ -17,7 +17,10 @@ vi.mock("@/lib/jwt", () => ({
   createInviteToken: () => "token",
   createTokenForLinkSurvey: () => "token",
 }));
-vi.mock("@/lib/organization/service", () => ({ getOrganizationByWorkspaceId: async () => ({ id: "org" }) }));
+vi.mock("@/lib/organization/service", () => ({
+  getOrganization: async () => null,
+  getOrganizationByWorkspaceId: async () => ({ id: "org" }),
+}));
 vi.mock("@/lib/responses", () => ({ getElementResponseMapping: () => [] }));
 vi.mock("@/modules/brand-kits/lib/team-email-logo", () => ({
   getTeamEmailLogo: async () => ({ logoUrl: undefined, hideLogo: false }),
