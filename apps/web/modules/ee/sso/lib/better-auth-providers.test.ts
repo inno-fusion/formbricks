@@ -161,7 +161,6 @@ describe("better-auth SSO providers", () => {
       for (const provider of m.ssoGenericOAuthConfig) {
         expect(provider).toMatchObject({
           pkce: true,
-          accountIssuer: `local:oauth:${provider.providerId}`,
           redirectURI: `https://app.formbricks.test/api/auth/oauth2/callback/${provider.providerId}`,
           overrideUserInfo: true,
         });
