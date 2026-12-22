@@ -17,7 +17,14 @@ import {
 import { TResponse } from "@formbricks/types/responses";
 import { TSurveyElementTypeEnum } from "@formbricks/types/surveys/elements";
 import { TUserLocale } from "@formbricks/types/user";
-import { DEFAULT_LOCALE, IMPRINT_ADDRESS, IMPRINT_URL, PRIVACY_URL, TERMS_URL } from "@/lib/constants";
+import {
+  DEFAULT_LOCALE,
+  IMPRINT_ADDRESS,
+  IMPRINT_URL,
+  PRIVACY_URL,
+  TERMS_URL,
+  WEBAPP_URL,
+} from "@/lib/constants";
 import { type TElementResponseMappingSurvey, getElementResponseMapping } from "@/lib/responses";
 import { type TServerEmbeddedValuesSurvey, buildServerEmbeddedValues } from "@/lib/surveyLogic/utils";
 import { RECALL_MAX_INSERTED_LENGTH, parseRecallInfoIntoHtml } from "@/lib/utils/recall";
@@ -350,6 +357,7 @@ export const buildSurveyResponseEmailHtml = async ({
     // absolute URL here, exactly like every other email sender does (see `@/modules/email`).
     logoUrl: logoUrl ? resolveStorageUrl(logoUrl) : undefined,
     hideLogo,
+    webappUrl: WEBAPP_URL,
     emailStyle,
     t,
     privacyUrl: PRIVACY_URL || undefined,

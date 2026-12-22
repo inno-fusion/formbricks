@@ -491,21 +491,12 @@ export const sendInviteMemberEmail = async (
   });
   const [t, logo] = await Promise.all([getTranslate(), getTeamEmailLogo(organizationId)]);
 
-  let logoUrl: string | undefined;
-  if (organizationId) {
-    const org = await getOrganization(organizationId);
-    const orgLogoUrl = org?.whitelabel?.logoUrl;
-    logoUrl = orgLogoUrl ? resolveStorageUrl(orgLogoUrl) : undefined;
-  }
-
   const verifyLink = `${WEBAPP_URL}/invite?token=${encodeURIComponent(token)}`;
 
   const html = await renderInviteEmail({
     inviteeName: toEmailDisplayText(inviteeName, ""),
     inviterName: toEmailDisplayText(inviterName, t("common.anonymous")),
     verifyLink,
-    logoUrl,
-    webappUrl: WEBAPP_URL,
     t,
     ...logo,
     ...legalProps,
@@ -534,8 +525,6 @@ export const sendInviteAcceptedEmail = async (
   const html = await renderInviteAcceptedEmail({
     inviteeName: toEmailDisplayText(inviteeName, t("common.anonymous")),
     inviterName: toEmailDisplayText(inviterName, ""),
-    logoUrl,
-    webappUrl: WEBAPP_URL,
     t,
     ...logo,
     ...legalProps,

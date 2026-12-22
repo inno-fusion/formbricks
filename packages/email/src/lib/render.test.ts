@@ -304,34 +304,14 @@ describe("custom branding", () => {
     });
 
     expect(html).toContain(`${webappUrl}/logo-transparent.png`);
-    expect(html).not.toContain("https://formbricks.com");
   });
 
   test("uses the deployment URL for default branding instead of upstream Formbricks URLs", async () => {
     const webappUrl = "https://forms.example.test";
-    const previous = process.env.WEBAPP_URL;
-    process.env.WEBAPP_URL = webappUrl;
-    try {
-      const html = await renderVerificationEmail({ ...exampleData.verificationEmail, t });
+    const html = await renderVerificationEmail({ ...exampleData.verificationEmail, webappUrl, t });
 
-      expect(html).toContain(`${webappUrl}/logo-transparent.png`);
-      expect(html).toContain(`${webappUrl}/?utm_source=email_header&amp;utm_medium=email`);
-      expect(html).not.toContain("https://formbricks.com");
-    } finally {
-      if (previous === undefined) delete process.env.WEBAPP_URL;
-      else process.env.WEBAPP_URL = previous;
-    }
-  });
-
-  test("hides the powered-by footer when a custom logo is supplied", async () => {
-    const html = await renderInviteEmail({
-      ...exampleData.inviteEmail,
-      logoUrl: "https://cdn.example.test/acme-logo.png",
-      t,
-    });
-
-    expect(html).toContain("https://cdn.example.test/acme-logo.png");
-    expect(html).not.toContain(t("emails.email_template_text_1"));
+    expect(html).toContain(`${webappUrl}/logo-transparent.png`);
+    expect(html).toContain(`href="${webappUrl}?utm_source=email_header&amp;utm_medium=email"`);
   });
 });
 

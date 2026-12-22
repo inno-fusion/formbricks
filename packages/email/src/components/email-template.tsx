@@ -44,15 +44,13 @@ export function EmailTemplate({
   imprintAddress,
   emailStyle,
 }: EmailTemplateProps): React.JSX.Element {
-  const baseUrl = webappUrl || process.env.WEBAPP_URL || "https://app.formbricks.com";
+  const baseUrl = webappUrl ?? "https://app.formbricks.com";
   const fbLogoUrl = `${baseUrl}/logo-transparent.png`;
   const logoLink = `${baseUrl}?utm_source=email_header&utm_medium=email`;
   // A style resolves the logo itself: its own URL, or none. It never falls back to the Formbricks logo.
   const shownLogoUrl = emailStyle ? (emailStyle.logoUrl ?? undefined) : logoUrl;
   const showLogo = emailStyle ? Boolean(emailStyle.logoUrl) : !hideLogo;
   const isDefaultLogo = !emailStyle && (!logoUrl || logoUrl === fbLogoUrl);
-  // The Formbricks brand line belongs under Formbricks' own logo, not under an organization's logo.
-  const hideBrandline = !emailStyle && !isDefaultLogo;
 
   return (
     <Html>
@@ -134,7 +132,7 @@ export function EmailTemplate({
             imprintUrl={imprintUrl}
             imprintAddress={imprintAddress}
             emailStyle={emailStyle}
-            hideBrandline={hideBrandline}
+            baseUrl={baseUrl}
           />
         </Body>
       </Tailwind>
@@ -153,10 +151,10 @@ function EmailTemplateFooter({
   imprintUrl,
   imprintAddress,
   emailStyle,
-  hideBrandline,
+  baseUrl,
 }: Readonly<
   Pick<EmailTemplateProps, "t" | "privacyUrl" | "imprintUrl" | "imprintAddress" | "emailStyle"> & {
-    hideBrandline: boolean;
+    baseUrl: string;
   }
 >) {
   const canvasText = emailStyle ? { color: emailStyle.canvasTextColor } : undefined;
@@ -179,11 +177,11 @@ function EmailTemplateFooter({
           dangerouslySetInnerHTML={{ __html: emailStyle.footerHtml }}
         />
       ) : null}
-      {!hideBrandline && (emailStyle?.showFormbricksBranding ?? true) && (
+      {(emailStyle?.showFormbricksBranding ?? true) && (
         <Link
           className={cn("m-0 text-sm font-normal", !emailStyle && "text-slate-500")}
           style={canvasText}
-          href="https://formbricks.com/?utm_source=formbricks-app&utm_medium=email&utm_campaign=email_footer_text"
+          href={`${baseUrl}/?utm_source=email_header&utm_medium=email`}
           target="_blank"
           rel="noopener noreferrer">
           {t("emails.email_template_text_1")}

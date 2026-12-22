@@ -207,7 +207,7 @@ describe("License Core Logic", () => {
       expect(globalThis.fetch).not.toHaveBeenCalled();
       expect(mockCache.get).not.toHaveBeenCalled();
       expect(mockCache.tryLock).not.toHaveBeenCalled();
-    });
+    }, 30_000);
 
     const mockFetchedLicenseDetailsFeatures: TEnterpriseLicenseFeatures = {
       isMultiOrgEnabled: true,

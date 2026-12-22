@@ -97,7 +97,7 @@ describe("self-hosted email branding", () => {
 
     expect(getTranslate).toHaveBeenCalledWith("de-DE");
     expect(sendMail).toHaveBeenCalledOnce();
-    const mail = sendMail.mock.calls[0][0];
+    const mail = sendMail.mock.calls[0][0] as { html: string; subject?: string; to?: string };
     expect(mail).toMatchObject({ to: "user@example.test", subject: "emails.verification_email_subject" });
     expectLocalBranding(mail.html);
     expectLegalFooter(mail.html);
@@ -136,7 +136,6 @@ describe("self-hosted email branding", () => {
 
     expect(html).toContain(`src="${baseUrl}/storage/workspace/public/custom-logo.png"`);
     expect(html).not.toContain("logo-transparent.png");
-    expect(html).not.toContain("emails.email_template_text_1");
     expect(html).not.toContain("https://app.formbricks.com");
     expectLegalFooter(html);
     expect(html).toContain("Favorite fruit");
