@@ -385,9 +385,8 @@ export const getEnterpriseLicense = reactCache(async (): Promise<TEnterpriseLice
         feedbackDirectories: true,
         dashboards: true,
         workflows: true,
-        // Keep newly introduced entitlements at their upstream default.
-        dataRetention: false,
-        creatives: false,
+        dataRetention: true,
+        creatives: true,
       },
       lastChecked: new Date(),
       isPendingDowngrade: false,
